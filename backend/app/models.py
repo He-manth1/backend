@@ -70,11 +70,22 @@ class LandStatusEnum(str, enum.Enum):
     NO_LAND_YET = "No Land Yet"
 
 
+class ApplicationStatusEnum(str, enum.Enum):
+    PENDING = "Pending"
+    APPROVED = "Approved"
+    IN_REVIEW = "In Review"
+    REJECTED = "Rejected"
+    COMPLETED = "Completed"
+
+
 class Application(Base):
     __tablename__ = "applications"
 
     id = Column(Integer, primary_key=True, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    
+    # Status
+    status = Column(EnumValue(ApplicationStatusEnum, 20), default=ApplicationStatusEnum.PENDING, nullable=False)
 
     # Personal Information
     full_name = Column(String(255), nullable=False)

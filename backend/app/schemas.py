@@ -42,7 +42,18 @@ class SupportRequiredEnum(str, Enum):
     MENTORING = "Mentoring"
 
 
+class ApplicationStatusEnum(str, Enum):
+    PENDING = "Pending"
+    APPROVED = "Approved"
+    IN_REVIEW = "In Review"
+    REJECTED = "Rejected"
+    COMPLETED = "Completed"
+
+
 class ApplicationCreate(BaseModel):
+    # Status (Optional, defaults to Pending in DB)
+    status: Optional[ApplicationStatusEnum] = ApplicationStatusEnum.PENDING
+
     # Personal Information
     full_name: str = Field(..., min_length=1, max_length=255)
     age: int = Field(..., ge=1, le=120)
@@ -126,9 +137,15 @@ class ApplicationCreate(BaseModel):
         use_enum_values = True
 
 
+class ApplicationStatusUpdate(BaseModel):
+    status: ApplicationStatusEnum
+
+
+
 class ApplicationResponse(BaseModel):
     id: int
     created_at: datetime
+    status: str 
     full_name: str
     age: int
     gender: str
