@@ -50,11 +50,11 @@ class GenderEnum(str, enum.Enum):
 
 
 class CasteCategoryEnum(str, enum.Enum):
+    BC = "BC"
+    OC = "OC"
     SC = "SC"
     ST = "ST"
-    OBC = "OBC"
-    GENERAL = "General"
-    OTHER = "Other"
+    MINORITY = "Minority"
 
 
 class OrganizationTypeEnum(str, enum.Enum):
@@ -65,9 +65,9 @@ class OrganizationTypeEnum(str, enum.Enum):
 
 class LandStatusEnum(str, enum.Enum):
     OWN = "Own"
+    RENTED = "Rented"
     LEASE = "Lease"
-    NONE = "None"
-    NO_LAND_YET = "No Land Yet"
+    NOT_AVAILABLE = "Not Available"
 
 
 class ApplicationStatusEnum(str, enum.Enum):
@@ -92,9 +92,11 @@ class Application(Base):
     age = Column(Integer, nullable=False)
     gender = Column(EnumValue(GenderEnum, 10), nullable=False)
     caste_category = Column(EnumValue(CasteCategoryEnum, 20), nullable=False)
+    caste = Column(String(255), nullable=True)
     education = Column(String(255), nullable=False)
     address = Column(Text, nullable=False)
     phone = Column(String(20), nullable=False)
+    aadhaar_number = Column(String(12), nullable=True)
     membership_id = Column(String(100), nullable=True)
     village = Column(String(255), nullable=False)
     booth_no = Column(String(50), nullable=True)
@@ -113,28 +115,54 @@ class Application(Base):
     current_business = Column(Boolean, default=False, nullable=False)
     business_nature = Column(String(255), nullable=True)
     experience = Column(Integer, nullable=True)  # Years of experience
+    reason_for_closure = Column(Text, nullable=True)
+    family_business_in_business = Column(Boolean, default=False, nullable=False)
+    family_business_activity = Column(String(255), nullable=True)
+    business_motivation = Column(String(255), nullable=True)
 
     # Financial Information
-    has_bank_account = Column(Boolean, default=False, nullable=False)
-    branch_name = Column(String(255), nullable=True)
-    annual_income = Column(Integer, nullable=True)
-    investment_amount = Column(Integer, nullable=True)
-    existing_loans = Column(Boolean, default=False, nullable=False)
-    loan_amount = Column(Integer, nullable=True)
-    bank_name = Column(String(255), nullable=True)
-    family_support = Column(Boolean, default=False, nullable=False)
+    bank_account_number = Column(String(50), nullable=True)
+    annual_family_income = Column(Integer, nullable=True)
+    own_contribution = Column(Integer, nullable=True)
+    loan_required = Column(Integer, nullable=True)
+    existing_loans = Column(Text, nullable=True)  # Description of existing loans
+    repayment_capacity = Column(Integer, nullable=True)  # Per month in ₹
 
     # Project Information
     project_interest = Column(String(255), nullable=False)
     reason_for_interest = Column(Text, nullable=False)
+    market_survey_done = Column(Boolean, default=False, nullable=True)
+    target_customers = Column(String(255), nullable=True)  # Comma separated values if multiple
+    major_competitors = Column(Text, nullable=True)
+    expected_monthly_sales = Column(Integer, nullable=True)
+    expected_monthly_profit = Column(Integer, nullable=True)
 
     # Land Information (conditional - only if Land Status is not "No Land Yet")
     land_status = Column(EnumValue(LandStatusEnum, 20), nullable=False)
     land_location = Column(Text, nullable=True)
     survey_details = Column(String(255), nullable=True)
 
-    # Support Required (stored as JSON array)
+    # Training & Support Needs (stored as JSON array)
     support_required = Column(JSON, nullable=True)  # Array of strings: ["Loan", "Subsidy", etc.]
+    has_edp_training = Column(Boolean, default=False, nullable=False)
+
+    # Resource Availability
+    machinery_required = Column(Text, nullable=True)
+    raw_material_source = Column(Text, nullable=True)
+    has_power_connection = Column(Boolean, default=False, nullable=False)
+    has_water_facility = Column(Boolean, default=False, nullable=False)
+
+    # Entrepreneurial Competency (Rating Scale 1-5)
+    competency_risk_taking = Column(Integer, nullable=True)
+    competency_leadership = Column(Integer, nullable=True)
+    competency_communication = Column(Integer, nullable=True)
+    competency_financial_mgmt = Column(Integer, nullable=True)
+    competency_problem_solving = Column(Integer, nullable=True)
+    competency_willingness_to_learn = Column(Integer, nullable=True)
+
+    # Commitment & Declaration
+    willing_full_time = Column(Boolean, default=False, nullable=False)
+    willing_attend_training = Column(Boolean, default=False, nullable=False)
 
     # Documents (Booleans)
     has_aadhaar = Column(Boolean, default=False, nullable=False)
@@ -142,4 +170,7 @@ class Application(Base):
     has_photo = Column(Boolean, default=False, nullable=False)
     has_income_proof = Column(Boolean, default=False, nullable=False)
     has_pan = Column(Boolean, default=False, nullable=False)
+
+    # Signature (base64 data URL)
+    signature_data = Column(Text, nullable=True)
 

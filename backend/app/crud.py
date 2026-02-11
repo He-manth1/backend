@@ -1,5 +1,6 @@
 """CRUD operations for applications."""
 from sqlalchemy.orm import Session
+from datetime import datetime, timedelta
 from . import models, schemas
 
 
@@ -40,26 +41,33 @@ def get_applications(db: Session, skip: int = 0, limit: int = 100):
 
 
 def get_application_stats(db: Session):
-    """Calculate application statistics."""
-    total = db.query(models.Application).count()
+    """Calculate application statistics.
     
-    # Calculate stats based on Status column
-    new_records = db.query(models.Application).filter(models.Application.status == models.ApplicationStatusEnum.PENDING).count()
-    in_progress = db.query(models.Application).filter(models.Application.status == models.ApplicationStatusEnum.IN_REVIEW).count()
+    Dashboard mapping:
+    - New Records  = records created in the last 24 hours (any status)
+    - Initiated    = records with status 'In Review'
+    - In Progress  = records with status 'Pending'
+    - Completed    = records with status 'Approved' or 'Completed'
+    """
+    twenty_four_hours_ago = datetime.utcnow() - timedelta(hours=24)
+
+    new_records = db.query(models.Application).filter(
+        models.Application.created_at >= twenty_four_hours_ago
+    ).count()
+
+    initiated = db.query(models.Application).filter(
+        models.Application.status == models.ApplicationStatusEnum.IN_REVIEW
+    ).count()
+
+    in_progress = db.query(models.Application).filter(
+        models.Application.status == models.ApplicationStatusEnum.PENDING
+    ).count()
+
     completed = db.query(models.Application).filter(
         (models.Application.status == models.ApplicationStatusEnum.APPROVED) | 
         (models.Application.status == models.ApplicationStatusEnum.COMPLETED)
     ).count()
-    
-    # "Initiated" can be treated as Total or distinct. Let's use Total for now or "New + In Progress"
-    initiated = total 
 
-    return {
-        "newRecords": new_records,
-        "initiated": initiated,
-        "inProgress": in_progress,
-        "completed": completed
-    }
     return {
         "newRecords": new_records,
         "initiated": initiated,
